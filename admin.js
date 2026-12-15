@@ -11,23 +11,152 @@
   const db = window.supabase.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_ANON_KEY);
   const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
   let selectedFile = null;
+  let countdownTimer = null;
   const setMessage = (id, msg, bad=false) => { $(id).textContent = msg; $(id).className = "notice " + (bad ? "error" : ""); };
+
+  function getIdentifier(emailInput) {
+    const typed = (emailInput || "").trim().toLowerCase();
+    return typed || String(cfg.ADMIN_EMAIL || "admin").trim().toLowerCase();
+  }
+
+  function hideAdminPageForBannedUser() {
+    const mainEl = document.querySelector(".admin-main");
+    if (mainEl) {
+      mainEl.innerHTML = "";
+    }
+    window.location.replace("index.html");
+  }
+
+  function setLoginFormDisabled(disabled) {
+    const form = $("login-form");
+    if (!form) return;
+    const btn = form.querySelector('button[type="submit"]');
+    if (btn) btn.disabled = disabled;
+    form.querySelectorAll("input").forEach(inp => { inp.disabled = disabled; });
+  }
+
+  function startCountdown(identifier, seconds) {
+    if (countdownTimer) {
+      clearInterval(countdownTimer);
+      countdownTimer = null;
+    }
+    let rem = Math.max(1, Number(seconds) || 30);
+    setLoginFormDisabled(true);
+    setMessage("login-message", `Too many wrong attempts. Please wait ${rem}s…`, true);
+
+    countdownTimer = setInterval(async () => {
+      rem -= 1;
+      if (rem > 0) {
+        setMessage("login-message", `Too many wrong attempts. Please wait ${rem}s…`, true);
+        return;
+      }
+      clearInterval(countdownTimer);
+      countdownTimer = null;
+      setLoginFormDisabled(false);
+      setMessage("login-message", "");
+      if (identifier) {
+        await db.rpc("check_login_gate", { p_identifier: identifier }).catch(() => {});
+      }
+    }, 1000);
+  }
+
+  async function checkServerGateOnLoad() {
+    const defaultId = String(cfg.ADMIN_EMAIL || "").trim().toLowerCase();
+    if (!defaultId) return;
+    try {
+      const { data, error } = await db.rpc("check_login_gate", { p_identifier: defaultId });
+      if (error || !data) return;
+      if (data.banned) {
+        hideAdminPageForBannedUser();
+      } else if (!data.allowed && Number(data.retry_after_seconds) > 0) {
+        startCountdown(defaultId, Number(data.retry_after_seconds));
+      }
+    } catch {}
+  }
+
   function showDashboard(user) {
     const allowed = user && user.email && user.email.toLowerCase() === cfg.ADMIN_EMAIL.toLowerCase();
     $("login-card").classList.toggle("hidden", !!allowed);
     $("dashboard").classList.toggle("hidden", !allowed);
-    if (allowed) loadApps();
-    else if (user) { db.auth.signOut(); setMessage("login-message", "This account is not authorized as an admin.", true); }
+    if (allowed) {
+      if (countdownTimer) { clearInterval(countdownTimer); countdownTimer = null; }
+      setLoginFormDisabled(false);
+      loadApps();
+    } else if (user) {
+      db.auth.signOut();
+      setMessage("login-message", "This account is not authorized as an admin.", true);
+    }
   }
+
   $("login-form").addEventListener("submit", async e => {
-    e.preventDefault(); setMessage("login-message", "Signing in…");
-    const { data, error } = await db.auth.signInWithPassword({email:$("email").value.trim(), password:$("password").value});
-    if (error) return setMessage("login-message", error.message, true);
+    e.preventDefault();
+    const emailVal = $("email").value.trim();
+    const passwordVal = $("password").value;
+    const identifier = getIdentifier(emailVal);
+
+    setMessage("login-message", "Checking access…");
+    let gate = null;
+    try {
+      const { data, error } = await db.rpc("check_login_gate", { p_identifier: identifier });
+      if (error) {
+        return setMessage("login-message", "Security check failed: " + error.message, true);
+      }
+      gate = data;
+    } catch {
+      return setMessage("login-message", "Network error while checking login access.", true);
+    }
+
+    if (gate && gate.banned) {
+      hideAdminPageForBannedUser();
+      return;
+    }
+
+    if (gate && !gate.allowed && Number(gate.retry_after_seconds) > 0) {
+      startCountdown(identifier, Number(gate.retry_after_seconds));
+      return;
+    }
+
+    setMessage("login-message", "Signing in…");
+    const { data, error } = await db.auth.signInWithPassword({ email: emailVal, password: passwordVal });
+    if (error) {
+      let rec = null;
+      try {
+        const { data: recData } = await db.rpc("record_failed_login", { p_identifier: identifier });
+        rec = recData;
+      } catch {}
+
+      if (rec && rec.banned) {
+        hideAdminPageForBannedUser();
+        return;
+      }
+      if (rec && Number(rec.retry_after_seconds) > 0) {
+        startCountdown(identifier, Number(rec.retry_after_seconds));
+        return;
+      }
+      return setMessage("login-message", error.message, true);
+    }
+
+    try {
+      await db.rpc("reset_login_attempts", { p_identifier: identifier });
+    } catch {}
     showDashboard(data.user);
   });
-  $("logout").addEventListener("click", async () => { await db.auth.signOut(); $("dashboard").classList.add("hidden"); $("login-card").classList.remove("hidden"); });
+
+  $("logout").addEventListener("click", async () => {
+    await db.auth.signOut();
+    $("dashboard").classList.add("hidden");
+    $("login-card").classList.remove("hidden");
+  });
+
+  checkServerGateOnLoad();
   db.auth.getSession().then(({data}) => showDashboard(data.session?.user || null));
-  db.auth.onAuthStateChange((_event, session) => { if (!session) { $("dashboard").classList.add("hidden"); $("login-card").classList.remove("hidden"); } });
+  db.auth.onAuthStateChange((_event, session) => {
+    if (!session) {
+      $("dashboard").classList.add("hidden");
+      $("login-card").classList.remove("hidden");
+    }
+  });
+
   $("icon-file").addEventListener("change", e => {
     selectedFile = e.target.files[0] || null;
     if (selectedFile) {
@@ -36,6 +165,7 @@
       $("icon-preview").nextElementSibling.textContent = selectedFile.name;
     }
   });
+
   $("publish-form").addEventListener("submit", async e => {
     e.preventDefault();
     const name = $("app-name").value.trim(), url = $("app-url").value.trim();
@@ -58,6 +188,7 @@
     }
     btn.disabled=false; btn.innerHTML='Publish app <span>↗</span>';
   });
+
   async function loadApps() {
     const {data,error} = await db.from("apps").select("id,name,icon_url,app_url,created_at").order("created_at",{ascending:false});
     if (error) { $("admin-list").innerHTML='<p class="notice error">Could not load app list.</p>'; return; }
@@ -68,7 +199,6 @@
       if (!confirm("Delete this app listing?")) return;
       const {error:delError} = await db.from("apps").delete().eq("id",btn.dataset.id);
       if (delError) return setMessage("publish-message",delError.message,true);
-      // Remove the icon object from the bucket when possible.
       try { const u = new URL(btn.dataset.icon); const marker = "/app-icons/"; const i=u.pathname.indexOf(marker); if(i>=0) await db.storage.from("app-icons").remove([decodeURIComponent(u.pathname.slice(i+marker.length))]); } catch {}
       loadApps();
     }));
