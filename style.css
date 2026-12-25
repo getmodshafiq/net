@@ -16,3 +16,21 @@
 .shared-app-highlight:before{content:"SHARED LINK DESTINATION";display:block;margin:-5px 0 10px;color:#67e8f9;font-size:8px;font-weight:800;letter-spacing:1px}
 .admin-download-count{color:#67dcb8!important;font-weight:700}
 @media(max-width:390px){.app-card-actions{grid-column:2;flex-wrap:wrap}.app-card-actions .download-button{min-width:100%}.share-button{flex:1}}
+
+
+/* Animated WhatsApp hero CTA — isolated to the hero button */
+.whatsapp-hero-button{--wa-green:#20e879;position:relative;isolation:isolate;display:inline-flex;align-items:center;gap:12px;min-height:58px;padding:8px 13px 8px 10px;border-radius:999px;overflow:hidden;color:#fff;text-decoration:none;white-space:nowrap;background:linear-gradient(110deg,#06172a,#071d2b 55%,#06152b);box-shadow:0 0 18px #08e86b45,inset 0 0 18px #00d9ff12;transition:transform .22s ease,box-shadow .22s ease}
+.whatsapp-hero-button::before{content:"";position:absolute;z-index:-2;inset:-160%;border-radius:inherit;background:conic-gradient(from 0deg,transparent 0 18%,#00e86a 25%,#baff5a 31%,#00d9ff 39%,transparent 48% 68%,#00e86a 77%,transparent 86% 100%);animation:whatsapp-border-spin 3.8s linear infinite}
+.whatsapp-hero-button::after{content:"";position:absolute;z-index:-1;inset:2px;border-radius:inherit;background:linear-gradient(110deg,#061629,#092033 55%,#06172b)}
+.whatsapp-button-icon{width:40px;height:40px;flex:0 0 40px;display:grid;place-items:center;color:#fff;border-radius:50%;background:linear-gradient(145deg,#22ed79,#08a94f);box-shadow:0 0 13px #16e879a8,0 0 25px #16e87955}
+.whatsapp-button-icon svg{width:27px;height:27px;display:block}
+.whatsapp-button-label{font:800 15px 'Space Grotesk',sans-serif;letter-spacing:.1px}
+.whatsapp-button-label strong{color:#45f28b}
+.whatsapp-button-arrow{width:31px;height:31px;flex:0 0 31px;display:grid;place-items:center;border-radius:50%;color:#052016;background:linear-gradient(145deg,#aaffc7,#21e879);font:700 27px/1 'DM Sans',sans-serif;box-shadow:0 0 14px #1be87988;transition:transform .22s ease}
+.whatsapp-hero-button:hover,.whatsapp-hero-button:focus-visible{transform:translateY(-2px);outline:none;box-shadow:0 0 22px #08e86b80,0 0 36px #00cfff35,inset 0 0 18px #00d9ff18}
+.whatsapp-hero-button:hover .whatsapp-button-arrow{transform:translateX(3px)}
+.whatsapp-hero-button:focus-visible{outline:2px solid #aaffc7;outline-offset:4px}
+@keyframes whatsapp-border-spin{to{transform:rotate(360deg)}}
+@media(max-width:760px){.whatsapp-hero-button{min-height:52px;gap:9px;padding:7px 11px 7px 8px}.whatsapp-button-icon{width:35px;height:35px;flex-basis:35px}.whatsapp-button-icon svg{width:24px;height:24px}.whatsapp-button-label{font-size:13px}.whatsapp-button-arrow{width:27px;height:27px;flex-basis:27px;font-size:23px}}
+@media(max-width:390px){.whatsapp-hero-button{min-height:46px;gap:7px;padding:6px 9px 6px 7px}.whatsapp-button-icon{width:31px;height:31px;flex-basis:31px}.whatsapp-button-icon svg{width:21px;height:21px}.whatsapp-button-label{font-size:11px}.whatsapp-button-arrow{width:24px;height:24px;flex-basis:24px;font-size:20px}}
+@media(prefers-reduced-motion:reduce){.whatsapp-hero-button::before{animation:none}.whatsapp-hero-button,.whatsapp-button-arrow{transition:none}}
