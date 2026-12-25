@@ -190,11 +190,11 @@
   });
 
   async function loadApps() {
-    const {data,error} = await db.from("apps").select("id,name,icon_url,app_url,created_at").order("created_at",{ascending:false});
+    const {data,error} = await db.from("apps").select("id,name,icon_url,app_url,created_at,downloads").order("created_at",{ascending:false});
     if (error) { $("admin-list").innerHTML='<p class="notice error">Could not load app list.</p>'; return; }
     $("admin-count").textContent = `${data.length} apps`;
     $("admin-list").innerHTML = data.length ? data.map(a=>`
-      <div class="admin-app-row"><img src="${esc(a.icon_url)}" alt=""><div class="admin-app-name"><b>${esc(a.name)}</b><small>${esc(a.app_url)}</small></div><button class="delete-button" data-id="${esc(a.id)}" data-icon="${esc(a.icon_url)}">Delete</button></div>`).join("") : '<p class="muted">No apps published yet.</p>';
+      <div class="admin-app-row"><img src="${esc(a.icon_url)}" alt=""><div class="admin-app-name"><b>${esc(a.name)}</b><small>${esc(a.app_url)}</small><small class="admin-download-count">↓ ${Number(a.downloads || 0).toLocaleString()} downloads</small></div><button class="delete-button" data-id="${esc(a.id)}" data-icon="${esc(a.icon_url)}">Delete</button></div>`).join("") : '<p class="muted">No apps published yet.</p>';
     $("admin-list").querySelectorAll(".delete-button").forEach(btn => btn.addEventListener("click", async () => {
       if (!confirm("Delete this app listing?")) return;
       const {error:delError} = await db.from("apps").delete().eq("id",btn.dataset.id);
