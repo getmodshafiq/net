@@ -82,90 +82,6 @@
       function getSupabaseConfig() {
         var cfg = window.APP_CONFIG || {};
         return {
-<!doctype html>
-<html lang="en">
-<head>
-  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="theme-color" content="#06122d"><title>GETMODSHAFIQ — Admin Workspace</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css">
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="config.js"></script>
-  <script defer src="admin.js"></script>
-</head>
-<body class="admin-body">
-  <header class="topbar admin-topbar">
-    <a class="brand" href="index.html"><span class="brand-mark"><i></i><b></b><em></em></span><span class="brand-name">GETMOD<span>SHAFIQ</span></span></a>
-    <nav class="main-nav"><a href="index.html"><span class="nav-symbol">⌂</span> View website</a></nav>
-    <div class="header-actions"><span class="workspace-label"><i></i> PRIVATE WORKSPACE</span></div>
-  </header>
-  <main class="admin-main">
-    <section class="admin-heading">
-      <span class="eyebrow"><i></i> WEBSITE MANAGEMENT</span>
-      <h1>Admin <span>Workspace</span></h1>
-      <p>Publish new apps and manage the apps currently available in your GETMODSHAFIQ library.</p>
-    </section>
-    <section class="admin-card" id="login-card">
-      <div class="admin-card-icon">◈</div><span class="eyebrow">SECURE ACCESS</span>
-      <h2>Welcome back</h2><p class="muted">Sign in with your authorized administrator account.</p>
-      <form id="login-form">
-        <label>Email address<input id="email" type="email" autocomplete="username" placeholder="you@example.com" required></label>
-        <label>Password<input id="password" type="password" autocomplete="current-password" placeholder="Your password" required></label>
-        <button class="button full" type="submit">Sign in to dashboard <span>→</span></button>
-      </form>
-      <p class="notice" id="login-message" role="status"></p>
-    </section>
-    <section class="admin-card admin-dashboard hidden" id="dashboard">
-      <div class="dashboard-top"><div><span class="eyebrow">CONTENT MANAGEMENT</span><h2>Publish a new app</h2><p class="muted">Add an app icon and its download link to your public library.</p></div><button class="text-button" id="logout">Log out ↗</button></div>
-
-      <div id="visitor-analytics-box" style="margin:16px 0 22px;padding:16px;border-radius:14px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.12);">
-        <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px;">
-          <div>
-            <span class="eyebrow">TRAFFIC OVERVIEW</span>
-            <h3 style="margin:2px 0 0;">Visitor Analytics</h3>
-          </div>
-          <button type="button" class="text-button" id="refresh-visitors-btn">↻ Refresh stats</button>
-        </div>
-        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:14px;">
-          <div style="padding:12px;border-radius:10px;background:rgba(6,18,45,0.75);border:1px solid rgba(255,255,255,0.08);">
-            <div style="font-size:12px;color:#9fb3d9;">Total Visits</div>
-            <div id="total-visits-count" style="font-size:22px;font-weight:800;margin-top:4px;">0</div>
-          </div>
-          <div style="padding:12px;border-radius:10px;background:rgba(6,18,45,0.75);border:1px solid rgba(255,255,255,0.08);">
-            <div style="font-size:12px;color:#9fb3d9;">Unique Visitors</div>
-            <div id="unique-visitors-count" style="font-size:22px;font-weight:800;margin-top:4px;">0</div>
-          </div>
-          <div style="padding:12px;border-radius:10px;background:rgba(6,18,45,0.75);border:1px solid rgba(255,255,255,0.08);">
-            <div style="font-size:12px;color:#9fb3d9;">Countries Detected</div>
-            <div id="countries-total-count" style="font-size:22px;font-weight:800;margin-top:4px;">0</div>
-          </div>
-        </div>
-        <div id="country-breakdown-list" style="display:flex;flex-direction:column;gap:8px;">
-          <p class="muted" style="margin:0;">Loading visitor countries…</p>
-        </div>
-      </div>
-
-      <form id="publish-form">
-        <label>Upload app icon <span class="label-note">PNG, JPG or WEBP · max 3 MB</span><input id="icon-file" type="file" accept="image/png,image/jpeg,image/webp" required></label>
-        <div class="preview-row"><img id="icon-preview" alt="Icon preview" class="icon-preview hidden"><span class="muted">Choose an image to preview it</span></div>
-        <label>App name<input id="app-name" type="text" maxlength="70" placeholder="Enter app name" required></label>
-        <label>App download URL<input id="app-url" type="url" placeholder="https://example.com/app.apk" required></label>
-        <button class="button full" type="submit" id="publish-button">Publish app <span>↗</span></button>
-      </form>
-      <p class="notice" id="publish-message" role="status"></p>
-      <div class="manage-heading"><div><span class="eyebrow">YOUR LIBRARY</span><h3>Published apps</h3></div><span class="app-count" id="admin-count">0 apps</span></div>
-      <div id="admin-list" class="admin-list"><p class="muted">Loading…</p></div>
-    </section>
-  </main>
-  <footer class="site-footer admin-footer"><a class="brand footer-brand" href="index.html"><span class="brand-mark"><i></i><b></b><em></em></span><span class="brand-name">GETMOD<span>SHAFIQ</span></span></a><span class="copyright">Private admin workspace · <a href="index.html">Back to website</a></span></footer>
-
-  <script>
-    (function () {
-      function getSupabaseConfig() {
-        var cfg = window.APP_CONFIG || {};
-        return {
           url: cfg.SUPABASE_URL || '',
           key: cfg.SUPABASE_ANON_KEY || ''
         };
@@ -245,6 +161,7 @@
         async function fetchAllVisitorRows() {
           var allRows = [];
           var offset = 0;
+          var totalRows = null;
 
           while (true) {
             var url = baseUrl +
@@ -256,6 +173,7 @@
               headers: {
                 'apikey': cfg.key,
                 'Authorization': 'Bearer ' + token,
+                'Prefer': 'count=exact',
                 'Range-Unit': 'items',
                 'Range': offset + '-' + (offset + pageSize - 1)
               }
@@ -268,9 +186,22 @@
               throw new Error('Unexpected visitor data response');
             }
 
+            var contentRange = response.headers.get('Content-Range');
+            if (contentRange) {
+              var totalMatch = contentRange.match(/\/(\d+|\*)$/);
+              if (totalMatch && totalMatch[1] !== '*') {
+                totalRows = Number(totalMatch[1]);
+              }
+            }
+
             allRows = allRows.concat(pageRows);
-            if (pageRows.length < pageSize) break;
             offset += pageRows.length;
+
+            // Stop using the server-reported total. This avoids requesting
+            // a range beyond the final row when the count is an exact multiple.
+            if (totalRows !== null && offset >= totalRows) break;
+            if (pageRows.length < pageSize) break;
+            if (pageRows.length === 0) break;
           }
 
           return allRows;
